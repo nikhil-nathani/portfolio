@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google";
+import { IBM_Plex_Mono, Schibsted_Grotesk, VT323 } from "next/font/google";
 import { profile } from "@/content/profile";
 import { STATUS_ID } from "@/lib/client";
 import { siteDescription, siteTitle, siteUrl } from "@/lib/site";
 import { colors } from "@/lib/theme";
-import { Header } from "@/components/sections/Header";
 import { Footer } from "@/components/sections/Footer";
 import "./globals.css";
 
+// "swap" with next/font's metric-matched fallback: the real face shows on a cold
+// first visit, and the fallback is sized to keep layout shift near zero.
 const sans = Schibsted_Grotesk({
   variable: "--font-schibsted",
   subsets: ["latin"],
@@ -18,6 +19,13 @@ const mono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
   weight: ["400", "500"],
+  display: "swap",
+});
+
+const vt = VT323({
+  variable: "--font-vt",
+  subsets: ["latin"],
+  weight: "400",
   display: "swap",
 });
 
@@ -51,7 +59,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} antialiased`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${vt.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
@@ -59,7 +67,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <Header />
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>

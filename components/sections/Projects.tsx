@@ -10,6 +10,7 @@ function ProjectRow({ project }: { project: Project }) {
   const href = "href" in project ? project.href : undefined;
   const repo = "repo" in project ? project.repo : undefined;
   const note = "note" in project ? project.note : undefined;
+  const demo = "demo" in project ? project.demo : undefined;
   const meta = [repo, note].filter(Boolean).join(" · ");
 
   return (
@@ -49,6 +50,18 @@ function ProjectRow({ project }: { project: Project }) {
             <span className="sr-only">Stack: </span>
             {project.stack.join("  /  ")}
           </p>
+        )}
+        {demo && (
+          <a
+            href={demo}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative z-10 mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-accent/50 px-3 text-sm font-medium text-fg hover:border-accent"
+          >
+            <span aria-hidden="true" className="size-2 rounded-full bg-[#ff3d3d]" />
+            Live demo
+            <ArrowUpRight size={14} />
+          </a>
         )}
       </div>
     </li>

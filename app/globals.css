@@ -28,6 +28,7 @@
     0 0 0 1px rgb(255 255 255 / 0.06);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @layer base {
@@ -83,5 +84,433 @@
   from {
     opacity: 0;
     transform: translateY(-6px) scale(0.98);
+  }
+}
+
+/* ---------- NN-TV ---------- */
+
+/* Bezel proportions mirror the 3D body in components/tv/Scene.tsx. Desktop:
+   screen 1 unit wide (4:3), sides 0.15, top 0.07, bottom 0.2. Phones: a thin
+   bezel around a 4:5 portrait screen (sides 0.04, top 0.04, bottom 0.12). */
+.tv-shell {
+  --bz-x: 11.54%;
+  --bz-t: 5.38%;
+  --bz-b: 15.38%;
+  position: relative;
+  width: 100%;
+  padding: var(--bz-t) var(--bz-x) var(--bz-b);
+  border-radius: 4.5% / 5.8%;
+  background: radial-gradient(130% 100% at 30% 0%, #f2e7d5 0%, #e3d5bd 45%, #c9b89c 100%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.5),
+    inset 0 -6px 18px rgb(0 0 0 / 0.22),
+    0 40px 80px -30px rgb(0 0 0 / 0.8);
+  transition: background 450ms ease, box-shadow 450ms ease;
+}
+
+.tv-shell::before,
+.tv-shell::after {
+  /* Brass knobs on the CSS set; the 3D set has its own. */
+  content: "";
+  position: absolute;
+  right: 13%;
+  bottom: 4%;
+  width: 5.4%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff3dc, #b8894c 55%, #6b4a22);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
+  transition: opacity 450ms ease;
+}
+
+.tv-shell::before {
+  right: 20.5%;
+}
+
+.tv-shell[data-3d="ready"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.tv-shell[data-3d="ready"]::before,
+.tv-shell[data-3d="ready"]::after {
+  opacity: 0;
+}
+
+.tv-screen {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 2.6% / 3.4%;
+  background: #07080a;
+  color: #e9efe9;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.6),
+    inset 0 0 70px rgb(0 0 0 / 0.8);
+  isolation: isolate;
+  container-type: inline-size;
+  touch-action: pan-y;
+  outline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .tv-shell {
+    --bz-x: 3.7%;
+    --bz-t: 3.7%;
+    --bz-b: 11.1%;
+    border-radius: 3.5%;
+  }
+  .tv-shell::before,
+  .tv-shell::after {
+    display: none;
+  }
+  .tv-screen {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.tv-content {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 4.2cqw 4.6cqw;
+  /* 13 px is the floor for anything inside the set (nested em stays >= 0.86). */
+  font-size: clamp(0.96rem, 2.3cqw, 1.22rem);
+  line-height: 1.42;
+}
+
+.tv-content.tv-full {
+  padding: 0;
+}
+
+/* Teletext pages: content flows into screen-wide columns, one per page. */
+.tv-pages {
+  height: 100%;
+  column-width: calc(100cqw - 9.2cqw);
+  column-gap: 9.2cqw;
+  column-fill: auto;
+  transform: translateX(calc(var(--page, 0) * -100cqw));
+  transition: transform 260ms var(--ease-out);
+}
+
+/* CRT glass: light scanlines, vignette and a glare that drifts with the camera. */
+.tv-glass {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background:
+    radial-gradient(130% 100% at 50% 45%, transparent 58%, rgb(0 0 0 / 0.5) 100%),
+    radial-gradient(60% 45% at calc(30% + var(--glare-x, 0) * 40%) calc(18% + var(--glare-y, 0) * 30%), rgb(255 255 255 / 0.09), transparent 70%),
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px);
+}
+
+.tv-screen[data-mode="ife"] .tv-glass {
+  background:
+    radial-gradient(60% 45% at calc(30% + var(--glare-x, 0) * 40%) calc(18% + var(--glare-y, 0) * 30%), rgb(255 255 255 / 0.06), transparent 70%);
+}
+
+.tv-static {
+  pointer-events: none;
+  position: absolute;
+  inset: -20%;
+  z-index: 6;
+  opacity: 0;
+  /* SVG noise: rasterised only while the static is visible, no canvas work at load. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  background-color: #8a8a8a;
+  background-blend-mode: multiply;
+}
+
+.tv-screen[data-switching="true"] .tv-static {
+  opacity: 1;
+}
+
+.tv-screen[data-snow="true"] .tv-static {
+  opacity: 0.85;
+  z-index: 1;
+}
+
+.tv-osd {
+  font-family: var(--font-vt), var(--font-mono);
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 6px rgb(120 255 160 / 0.6);
+  color: #9dffb8;
+}
+
+.tv-osd-tag {
+  opacity: 0.45;
+  transition: opacity 400ms ease;
+}
+
+.tv-osd-tag[data-bright="true"] {
+  opacity: 1;
+}
+
+/* LED ticker lives on the cabinet, under the glass. */
+.tv-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding-top: var(--bz-b);
+  pointer-events: none;
+}
+
+.tv-led {
+  position: absolute;
+  left: var(--bz-x);
+  right: 30%;
+  top: 50%;
+  height: 42%;
+  transform: translateY(-50%);
+  overflow: hidden;
+  border-radius: 6px;
+  background: #160b05;
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 0.85),
+    0 1px 0 rgb(255 255 255 / 0.35);
+  display: flex;
+  align-items: center;
+  font-family: var(--font-vt), var(--font-mono);
+  font-size: clamp(0.95rem, 1.9vw, 1.5rem);
+  color: #ffb067;
+  text-shadow: 0 0 6px rgb(255 140 60 / 0.85);
+  white-space: nowrap;
+}
+
+.tv-led::after {
+  /* Dot-matrix mask over the LED text. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, transparent 0.9px, rgb(22 11 5 / 0.55) 1.3px) 0 0 / 3px 3px;
+}
+
+@media (max-width: 767px) {
+  .tv-led {
+    right: var(--bz-x);
+    font-size: 0.95rem;
+  }
+}
+
+.tv-led-track {
+  display: inline-flex;
+  gap: 3rem;
+  padding-left: 1rem;
+}
+
+.tv-screen[data-power="off"] .tv-content {
+  visibility: hidden;
+}
+
+/* CH 77 push-in: the stage flies to the middle of the viewport. */
+.tv-stage .tv-flip {
+  transform: translate(var(--tv-x, 0), var(--tv-y, 0)) scale(var(--tv-s, 1));
+  transform-origin: 50% 40%;
+  transition: transform 850ms var(--ease-in-out);
+}
+
+html[data-ife] .hero-copy {
+  opacity: 0.08;
+  transition: opacity 500ms ease;
+}
+
+.seatbelt {
+  opacity: 0.25;
+  transition: opacity 600ms ease, color 600ms ease, filter 600ms ease;
+}
+
+html[data-cabin="lit"] .seatbelt {
+  opacity: 1;
+  color: var(--color-accent);
+  filter: drop-shadow(0 0 6px rgb(255 138 61 / 0.7));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tv-screen[data-switching="true"] .tv-static {
+    animation: tv-static 90ms steps(3) infinite;
+  }
+
+  .tv-screen[data-snow="true"] .tv-static {
+    animation: tv-static 120ms steps(3) infinite;
+  }
+
+  .tv-screen[data-switching="true"] .tv-content {
+    animation: tv-roll 340ms var(--ease-out);
+  }
+
+  .tv-led-track {
+    animation: tv-ticker 46s linear infinite;
+  }
+
+  .tv-screen[data-warm="true"] .tv-content {
+    animation: tv-on 700ms var(--ease-out);
+  }
+
+  .tv-chip[data-lit="true"] {
+    animation: chip-glow 1.6s ease-in-out infinite alternate;
+  }
+
+  .ife-route {
+    animation: ife-dash 2.4s linear infinite;
+  }
+
+  .ife-ping {
+    animation: ife-ping 2s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-stage .tv-flip,
+  .tv-pages {
+    transition: none;
+  }
+}
+
+@keyframes tv-static {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-7%, 4%); }
+  66% { transform: translate(5%, -6%); }
+  100% { transform: translate(-3%, 7%); }
+}
+
+/* Roll, a horizontal-hold tear and a quick chroma split. */
+@keyframes tv-roll {
+  0% { transform: translateY(-14%) scaleY(1.06); filter: brightness(1.8) contrast(1.4) drop-shadow(3px 0 #ff2a2a) drop-shadow(-3px 0 #2a6bff); }
+  18% { transform: translate(-4%, -4%) skewX(-6deg); }
+  30% { transform: translate(3%, 0) skewX(4deg); filter: drop-shadow(2px 0 #ff2a2a) drop-shadow(-2px 0 #2a6bff); }
+  60% { transform: translateY(2%); filter: none; }
+  100% { transform: none; filter: none; }
+}
+
+@keyframes tv-on {
+  0% { transform: scale(1, 0.004); filter: brightness(6); }
+  45% { transform: scale(1, 0.004); filter: brightness(6); }
+  100% { transform: none; filter: none; }
+}
+
+@keyframes tv-ticker {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes chip-glow {
+  to { box-shadow: 0 0 18px rgb(255 138 61 / 0.55), inset 0 0 0 1px rgb(255 138 61 / 0.9); }
+}
+
+@keyframes ife-dash {
+  to { stroke-dashoffset: -3; }
+}
+
+@keyframes ife-ping {
+  from { transform: scale(0.6); opacity: 1; }
+  to { transform: scale(2.4); opacity: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+.tv-flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 800ms var(--ease-out);
+}
+
+.tv-flip[data-flipped="true"][data-3d="css"] .tv-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.tv-flip[data-3d="css"] {
+  perspective: 1600px;
+}
+
+.tv-face {
+  backface-visibility: hidden;
+}
+
+.tv-face-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+
+.tv-flip[data-3d="ready"] .tv-face-back {
+  transform: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease;
+}
+
+.tv-flip[data-3d="ready"] .tv-face-front {
+  transition: opacity 200ms ease;
+}
+
+.tv-flip[data-3d="ready"][data-flipped="true"] .tv-face-front {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tv-flip[data-3d="ready"][data-flipped="true"] .tv-face-back {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 650ms;
+}
+
+.tv-board {
+  background:
+    radial-gradient(circle at 1px 1px, rgb(61 220 151 / 0.18) 1px, transparent 1.5px) 0 0 / 14px 14px,
+    linear-gradient(160deg, #0f2a1f, #0a1a14);
+}
+
+.tv-chip {
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+.tv-chip[data-lit="true"] {
+  background: #2a1a0e;
+  color: #ffd2b0;
+  box-shadow: 0 0 12px rgb(255 138 61 / 0.35), inset 0 0 0 1px rgb(255 138 61 / 0.8);
+}
+
+.remote-key {
+  transition: transform 120ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+}
+
+.remote-key:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media print {
+  :root {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-2: #f3f3f3;
+    --color-border: #d4d4d4;
+    --color-fg: #111111;
+    --color-muted: #333333;
+    --color-subtle: #555555;
+    --color-accent: #b4430c;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111;
+  }
+  section {
+    break-inside: auto;
+    content-visibility: visible !important;
+  }
+  .sticky {
+    position: static !important;
   }
 }

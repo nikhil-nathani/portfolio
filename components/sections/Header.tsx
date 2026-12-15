@@ -1,73 +1,52 @@
-import { profile, sectionList, sections } from "@/content/profile";
-import { CommandMenu, type Command } from "@/components/ui/CommandMenu";
-import { MobileMenu } from "@/components/ui/MobileMenu";
-import { ButtonLink, Container } from "@/components/ui/primitives";
+import Link from "next/link";
+import { profile } from "@/content/profile";
+import { Download, Mail } from "@/components/ui/icons";
 
-const commands: Command[] = [
-  { id: "copy", group: "Actions", label: "Copy email address", kind: "copy", target: profile.email, hint: profile.email },
-  { id: "cv", group: "Actions", label: "Download CV", kind: "download", target: profile.cvHref, hint: "PDF" },
-  { id: "mail", group: "Actions", label: "Write an email", kind: "mail", target: profile.email },
-  ...sectionList.map((s): Command => ({
-    id: `go-${s.id}`,
-    group: "Go to",
-    label: s.label,
-    kind: "section",
-    target: s.id,
-  })),
-  ...profile.sideProjects.flatMap((p): Command[] =>
-    "href" in p
-      ? [{ id: `project-${p.repo}`, group: "Projects", label: p.title, kind: "project", target: p.href, hint: "GitHub" }]
-      : [],
-  ),
-  { id: "github", group: "Projects", label: "GitHub profile", kind: "github", target: profile.github },
-  { id: "linkedin", group: "Projects", label: "LinkedIn", kind: "linkedin", target: profile.linkedin },
-];
+const link =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-sm text-muted transition-colors duration-150 hover:text-fg sm:px-3";
 
-export function Header() {
+export function Header({ page = "tv" }: { page?: "tv" | "cv" }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur-md">
-      <Container className="flex h-14 items-center justify-between gap-4">
-        <a
-          href="#top"
-          className="flex min-h-11 items-center text-[0.9375rem] font-semibold tracking-[-0.01em] whitespace-nowrap text-fg"
-        >
+    <header className="no-print sticky top-0 z-40 border-b border-border bg-bg">
+      <div className="mx-auto flex h-14 w-full max-w-[100rem] items-center justify-between gap-2 px-5 sm:px-8 lg:px-10">
+        <Link href="/" className="flex min-h-11 items-center gap-2 text-[0.9375rem] font-semibold tracking-[-0.01em] whitespace-nowrap text-fg">
+          <span aria-hidden="true" className="font-mono text-xs text-accent">NN-TV</span>
           {profile.name}
-        </a>
-
-        <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex items-center gap-1">
-            {sectionList.map((s) => (
-              <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  className="rounded-md px-3 py-2 text-sm text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg"
-                >
-                  {s.label}
-                </a>
-              </li>
-            ))}
+          {/* Fasten-seatbelt sign: lights up when the cabin (3D) is ready. */}
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="seatbelt ml-1 size-4 text-subtle" fill="currentColor">
+            <circle cx="12" cy="4.5" r="2.5" />
+            <path d="M8 9h8l1.5 7H15l-.6 6h-4.8L9 16H6.5Z" />
+            <path d="M7.5 9.5 16.5 17" stroke="#0a0a0b" strokeWidth="1.6" />
+          </svg>
+        </Link>
+        <nav aria-label="Primary">
+          <ul className="flex items-center">
+            <li>
+              {page === "tv" ? (
+                <Link href="/cv" className={link}>
+                  Recruiter mode
+                </Link>
+              ) : (
+                <Link href="/" className={link}>
+                  Back to the TV
+                </Link>
+              )}
+            </li>
+            <li className="hidden sm:block">
+              <a href={profile.cvHref} download className={link}>
+                <Download />
+                CV
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${profile.email}`} className={link}>
+                <Mail />
+                <span className="max-sm:sr-only">Email</span>
+              </a>
+            </li>
           </ul>
         </nav>
-
-        <div className="flex items-center gap-2">
-          <CommandMenu commands={commands} />
-          <div className="hidden md:block">
-            <ButtonLink href={`#${sections.contact.id}`} className="min-h-9 px-3.5">
-              Get in touch
-            </ButtonLink>
-          </div>
-          <div className="md:hidden">
-            <MobileMenu
-              name={profile.name}
-              sections={sectionList}
-              email={profile.email}
-              cvHref={profile.cvHref}
-              github={profile.github}
-              linkedin={profile.linkedin}
-            />
-          </div>
-        </div>
-      </Container>
+      </div>
     </header>
   );
 }

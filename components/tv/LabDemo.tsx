@@ -36,7 +36,7 @@ export function LabDemo({ item }: { item: LabItem }) {
             <button
               type="button"
               onClick={() => setPlaying(false)}
-              className="absolute top-2 right-2 rounded-full bg-black/85 px-3 py-1.5 text-sm text-white ring-1 ring-white/30"
+              className="absolute right-2 bottom-2 rounded-full bg-black/85 px-3 py-1.5 text-sm text-white ring-1 ring-white/30"
             >
               Close demo
             </button>

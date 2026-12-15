@@ -334,8 +334,8 @@ function Cabin({ compact, reduced }: { compact: boolean; reduced: boolean }) {
       if (!w) return;
       const z = -6 - i * 2.2;
       const vp = at(z);
-      w.position.set((-0.47 + i * 0.075) * vp.width + camera.position.x * 0.12, vp.height * 0.4, z);
-      w.scale.setScalar(vp.height * 0.05 * (1 - i * 0.13));
+      w.position.set((-0.47 + i * 0.075) * vp.width + camera.position.x * 0.12, vp.height * 0.432, z);
+      w.scale.setScalar(vp.height * 0.044 * (1 - i * 0.13));
     });
     const b = bin.current;
     if (b) {
@@ -426,13 +426,31 @@ function Floor({ layout, ife }: { layout: Layout; ife: boolean }) {
       }),
     [],
   );
+  const pool = useMemo(
+    () =>
+      canvasTexture(
+        128,
+        128,
+        (g) => {
+          const grad = g.createRadialGradient(64, 64, 6, 64, 64, 64);
+          grad.addColorStop(0, "#fff");
+          grad.addColorStop(0.55, "#777");
+          grad.addColorStop(1, "#000");
+          g.fillStyle = grad;
+          g.fillRect(0, 0, 128, 128);
+        },
+        false,
+      ),
+    [],
+  );
   const H = layout.sh + layout.top + layout.bottom;
   const y = (layout.top - layout.bottom) / 2 - H / 2 - 0.35;
   return (
     <group visible={!ife}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]}>
-        <planeGeometry args={[40, 14]} />
-        <meshStandardMaterial color="#0f0e12" roughness={0.75} />
+      {/* A pool of floor under the set that fades into the page, so it never reads as a band. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, -0.6]}>
+        <planeGeometry args={[5, 3.4]} />
+        <meshStandardMaterial color="#141217" roughness={0.75} alphaMap={pool} transparent depthWrite={false} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y + 0.002, -0.4]}>
         <planeGeometry args={[2.6, 1.6]} />

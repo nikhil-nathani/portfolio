@@ -29,16 +29,16 @@ function Guide() {
               data-tune={c.number}
               className="group flex w-full items-baseline gap-[2cqw] py-[1.15cqw] text-left hover:bg-white/5 focus-visible:bg-white/10"
             >
-              <span className="tv-osd w-[2.4ch] shrink-0 text-right text-[1.35em] leading-none">{c.number}</span>
-              <span className="font-semibold text-white group-hover:text-[#ffb27a]">{c.name}</span>
-              <span className="truncate text-[#9fa99f]">{c.tagline}</span>
+              <span className="tv-osd w-[2.2ch] shrink-0 text-right text-[1.3em] leading-none">{c.number}</span>
+              <span className="shrink-0 font-semibold whitespace-nowrap text-white group-hover:text-[#ffb27a]">{c.name}</span>
+              <span className="min-w-0 truncate text-[#9fa99f]">{c.tagline}</span>
             </button>
           </li>
         ))}
         <li className="flex items-baseline gap-[2cqw] py-[1.15cqw]">
           <span className="tv-osd w-[2.4ch] shrink-0 text-right text-[1.35em] leading-none">B</span>
-          <span className="font-semibold text-white">Flip</span>
-          <span className="truncate text-[#9fa99f]">Behind the scenes: the stack, wired up</span>
+          <span className="shrink-0 font-semibold whitespace-nowrap text-white">Flip</span>
+          <span className="min-w-0 truncate text-[#9fa99f]">Behind the scenes: the stack, wired up</span>
         </li>
       </ol>
     </div>

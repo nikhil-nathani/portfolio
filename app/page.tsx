@@ -37,6 +37,7 @@ export default function Home() {
         />
         {/* The 3D room is portalled in here after first paint. */}
         <div id="tv-scene-root" className="absolute inset-0 -z-10" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-b from-transparent to-bg" />
 
         <div className="mx-auto grid w-full max-w-[100rem] items-start gap-8 px-5 pt-8 pb-12 sm:px-8 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1fr)] lg:gap-10 lg:px-10 lg:pt-[6.5rem] lg:pb-14">
           <div className="hero-copy max-w-[36rem] lg:pt-6">

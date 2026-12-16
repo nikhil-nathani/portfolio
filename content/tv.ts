@@ -116,7 +116,9 @@ export const lab: readonly LabItem[] = [
   {
     title: "Nudge",
     what: "Lead pipeline CRM that merges duplicate leads and nags until someone replies.",
-    status: "soon",
+    status: "live",
+    demo: "https://nikhil-nathani.github.io/nudge-crm/",
+    code: "https://github.com/nikhil-nathani/nudge-crm",
   },
 ];
 

@@ -174,7 +174,8 @@ export const profile = {
     {
       title: "Nudge",
       repo: "nudge-crm",
-      note: "Launching soon",
+      href: "https://github.com/nikhil-nathani/nudge-crm",
+      demo: "https://nikhil-nathani.github.io/nudge-crm/",
       year: "2026",
       summary:
         "A lead pipeline CRM: duplicate leads merge by phone or email with a visible diff, transparent lead scoring, follow-up reminders, multi-currency and time-zone aware.",
